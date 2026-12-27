@@ -7,10 +7,7 @@ import 'package:isar_community_inspector/connected_layout.dart';
 import 'package:isar_community_inspector/error_screen.dart';
 
 class ConnectionScreen extends StatefulWidget {
-  const ConnectionScreen({super.key, required this.port, required this.secret});
-
-  final String port;
-  final String secret;
+  const ConnectionScreen({super.key});
 
   @override
   State<ConnectionScreen> createState() => _ConnectionPageState();
@@ -21,16 +18,8 @@ class _ConnectionPageState extends State<ConnectionScreen> {
 
   @override
   void initState() {
-    clientFuture = ConnectClient.connect(widget.port, widget.secret);
+    clientFuture = ConnectClient.connect();
     super.initState();
-  }
-
-  @override
-  void didUpdateWidget(covariant ConnectionScreen oldWidget) {
-    if (oldWidget.port != widget.port || oldWidget.secret != widget.secret) {
-      clientFuture = ConnectClient.connect(widget.port, widget.secret);
-    }
-    super.didUpdateWidget(oldWidget);
   }
 
   @override

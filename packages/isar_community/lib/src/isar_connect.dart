@@ -62,22 +62,16 @@ abstract class _IsarConnect {
 
   static void _printConnection() {
     Service.getInfo().then((ServiceProtocolInfo info) {
-      final serviceUri = info.serverUri;
-      if (serviceUri == null) {
+      if (info.serverUri == null) {
         return;
       }
-      final port = serviceUri.port;
-      var path = serviceUri.path;
-      if (path.endsWith('/')) {
-        path = path.substring(0, path.length - 1);
-      }
-      if (path.endsWith('=')) {
-        path = path.substring(0, path.length - 1);
-      }
-      final url =
-          ' https://inspect.isar-community.dev/${Isar.version}/#/$port$path ';
+      const lines = [
+        'Open the isar_community extension',
+        'in Flutter DevTools to use the Isar Inspector.',
+      ];
+      final width = lines.fold<int>(0, (w, e) => e.length > w ? e.length : w);
       String line(String text, String fill) {
-        final fillCount = url.length - text.length;
+        final fillCount = width + 2 - text.length;
         final left = List.filled(fillCount ~/ 2, fill);
         final right = List.filled(fillCount - left.length, fill);
         return left.join() + text + right.join();
@@ -86,10 +80,9 @@ abstract class _IsarConnect {
       print('╔${line('', '═')}╗');
       print('║${line('ISAR CONNECT STARTED', ' ')}║');
       print('╟${line('', '─')}╢');
-      print('║${line('Open the link to connect to the Isar', ' ')}║');
-      print('║${line('Inspector while this build is running.', ' ')}║');
-      print('╟${line('', '─')}╢');
-      print('║$url║');
+      for (final text in lines) {
+        print('║${line(text, ' ')}║');
+      }
       print('╚${line('', '═')}╝');
     });
   }

@@ -135,7 +135,7 @@ The Isar Inspector allows you to inspect the Isar instances & collections of you
 
 <img src="https://raw.githubusercontent.com/isar/isar/main/.github/assets/inspector.gif">
 
-To launch the inspector, just run your Isar app in debug mode and open the Inspector link in the logs.
+To launch the inspector, run your Isar app in debug mode and open the `isar_community` extension in Flutter DevTools.
 
 ## CRUD operations
 

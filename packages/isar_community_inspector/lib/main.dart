@@ -1,5 +1,5 @@
+import 'package:devtools_extensions/devtools_extensions.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:isar_community_inspector/connection_screen.dart';
 import 'package:web/web.dart' as web;
 
@@ -8,7 +8,11 @@ void main() async {
     (userAgent) =>
         web.window.navigator.userAgent.toLowerCase().contains(userAgent),
   )) {
-    runApp(DarkMode(notifier: DarkModeNotifier(), child: const App()));
+    runApp(
+      DevToolsExtension(
+        child: DarkMode(notifier: DarkModeNotifier(), child: const App()),
+      ),
+    );
   } else {
     runApp(const UnsupportedBrowser());
   }
@@ -41,54 +45,13 @@ class UnsupportedBrowser extends StatelessWidget {
   }
 }
 
-final _router = GoRouter(
-  routes: <GoRoute>[
-    GoRoute(
-      path: '/',
-      builder: (BuildContext context, GoRouterState state) {
-        return const Material(
-          child: Center(
-            child: Text(
-              'Welcome to the Isar Inspector!\nPlease open the link '
-              'displayed when running the debug version of an Isar app.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 18),
-            ),
-          ),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/:port/:secret',
-      builder: (BuildContext context, GoRouterState state) {
-        return GestureDetector(
-          onTap: () {
-            FocusScope.of(context).requestFocus(FocusNode());
-          },
-          child: Scaffold(
-            body: Material(
-              child: ConnectionScreen(
-                port: state.params['port']!,
-                secret: state.params['secret']!,
-              ),
-            ),
-          ),
-        );
-      },
-    ),
-  ],
-);
-
 class App extends StatelessWidget {
   const App({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
+    return MaterialApp(
       title: 'Isar Inspector',
-      routeInformationProvider: _router.routeInformationProvider,
-      routeInformationParser: _router.routeInformationParser,
-      routerDelegate: _router.routerDelegate,
       theme: ThemeData.from(
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF9FC9FF),
@@ -97,6 +60,18 @@ class App extends StatelessWidget {
               : Brightness.light,
         ),
         useMaterial3: true,
+      ),
+      home: Builder(
+        builder: (BuildContext context) {
+          return GestureDetector(
+            onTap: () {
+              FocusScope.of(context).requestFocus(FocusNode());
+            },
+            child: const Scaffold(
+              body: Material(child: ConnectionScreen()),
+            ),
+          );
+        },
       ),
     );
   }

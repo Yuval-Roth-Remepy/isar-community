@@ -1,0 +1,5 @@
+name: isar_community
+issueTracker: https://github.com/isar-community/isar-community/issues
+version: 1.0.0
+materialIconCodePoint: '0xe609'
+requiresConnection: true

@@ -3,10 +3,10 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:devtools_extensions/devtools_extensions.dart';
 import 'package:isar_community/isar.dart';
 import 'package:isar_community/src/isar_connect_api.dart';
 import 'package:vm_service/vm_service.dart';
-import 'package:web_socket_channel/web_socket_channel.dart';
 
 export 'package:isar_community/src/isar_connect_api.dart';
 
@@ -30,21 +30,11 @@ class ConnectClient {
       _collectionInfoChangedController.stream;
   Stream<void> get queryChanged => _queryChangedController.stream;
 
-  static Future<ConnectClient> connect(String port, String secret) async {
-    final wsUrl = Uri.parse('ws://127.0.0.1:$port/$secret=/ws');
-    final channel = WebSocketChannel.connect(wsUrl);
-
-    // ignore: avoid_print
-    final stream = channel.stream.handleError(print);
-
-    final service = VmService(
-      stream,
-      channel.sink.add,
-      disposeHandler: channel.sink.close,
-    );
+  /// Connects through the VM service that DevTools opened for this extension.
+  static Future<ConnectClient> connect() async {
+    final service = await serviceManager.onServiceAvailable;
     final vm = await service.getVM();
     final isolateId = vm.isolates!.where((e) => e.name == 'main').first.id!;
-    await service.streamListen(EventStreams.kExtension);
 
     final client = ConnectClient(service, isolateId);
     final handlers = {
@@ -155,9 +145,5 @@ class ConnectClient {
       args: edit.toJson(),
       timeout: kLongTimeout,
     );
-  }
-
-  Future<void> disconnect() async {
-    await vmService.dispose();
   }
 }
